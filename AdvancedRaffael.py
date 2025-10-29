@@ -1,7 +1,6 @@
 import random
 import time
 
-
 hangMan = ['''
 
   +---+
@@ -85,25 +84,23 @@ logo = '''
 '''
 
 
-# List of words for each level
+# Wörterlisten für unterschiedliche Level
 levelOne = ["Python", "Java", "Linux", "Microsoft", "Apple", "Duke", "Tux", "Snake", "Post", "Campus"]
-
 levelTwo = ["Algorithm", "Programming", "Encryption", "Inheritance", "Encapsulation", "Comprehension", "Metabolism", "Abstraction", "Interface", "Application"]
+levelThree = ["Polymorphism", "Synchronization", "Multithreading", "Mitochondrion", "Polypeptide", "Desoxyribonucleinacid", "Photosynthesis", "Phosphorylation", "Carbonhydrate", "Bioluminiscence", "Electrophoresis", "Immunoglobulin"]
 
-levelThree = ["Polymorphism", "Synchronization", "Multithreading", "Mitochondrion", "Polypeptide", "Desoxyribonucleinacid", "Photosynthesis", "Phosphorylation", "Carbonhydrate", "Bioluminiscence", "Electrophoresis", "immunoglobulin"]
-
-
-# global variables
+# Globale Variablen
 word = ""
 progress = []
 fail = []
 currentLevel = 1
 win = False
 player = ""
+maxTime = 20
+roundsToAdvance = 3   # Anzahl erfolgreicher Runden in Folge für Levelaufstieg
 
 
 def setWord(level):
-    
     if level == 1:
         return random.choice(levelOne).lower()
     elif level == 2:
@@ -112,26 +109,21 @@ def setWord(level):
         return random.choice(levelThree).lower()
 
 
-# Helper functions
-
 def gameDisplay():
-    
     print(hangMan[len(fail)])
-    print("WORD: " + ' '.join(progress)+"\n")
-    print("WRONG GUESSES:" + ', '.join(fail)+"\n")
+    print("WORD: " + ' '.join(progress) + "\n")
+    print("WRONG GUESSES:" + ', '.join(fail) + "\n")
 
 
 def takeGuess():
-    
     while True:
-        g = input("ENTER YOU NEXT GUESS (SINGLE LETTER): \n").lower()
+        g = input("ENTER YOUR NEXT GUESS (SINGLE LETTER): \n").lower()
         if g.isalpha() and len(g) == 1:
             break
         else:
-            print("INVALID INPUT. ENTER A SINGLE LETTER. IT'S NOT THAT HARD: \n")
+            print("INVALID INPUT. ENTER A SINGLE LETTER.\n")
 
     if g in word and g not in progress:
-      
         for i in range(len(word)):
             if word[i] == g:
                 progress[i] = g
@@ -145,104 +137,87 @@ def takeGuess():
 
 
 def setUp(level):
-    
     global fail, progress, word
-    
     word = setWord(level)
     progress = ['_'] * len(word)
     fail = []
-    
-# Game
+
 
 def game(level):
-
     global win
-
-    maxTime = 20 ######################################################################### default Time in seconds, Änderung: User soll maxTime setzen können. 
-
     setUp(level)
 
     startTime = time.time()
-
     playTime = 0
 
-  
-    
     while len(fail) < len(hangMan) - 1 and '_' in progress and playTime < maxTime:
-            gameDisplay() 
-            takeGuess()
-            playTime = time.time() - startTime
-            
-       
-       
-    
+        gameDisplay()
+        takeGuess()
+        playTime = time.time() - startTime
+
     if '_' not in progress:
-        print("CORRECT! THE WORD WAS: " + word +"\n")
+        print("CORRECT! THE WORD WAS: " + word + "\n")
         win = True
+    elif playTime >= maxTime:
+        print(f"TIME’S UP! YOU HAD {maxTime} SECONDS. THE WORD WAS: {word}\n")
+        win = False
     else:
-        print("GAME OVER! THE WORD WAS: " + word+"\n")
+        print("GAME OVER! THE WORD WAS: " + word + "\n")
         win = False
 
 
-# Game Loop
-
 def play():
+    global win, currentLevel, player, maxTime, roundsToAdvance
 
-    global win
-    global currentLevel
-    global player
-    global count
-    
-    count = 0
-    a = 0
-    round = 1
-
-    
-
-    
     print(logo)
-
     name = input("HELLO, YOU! ENTER YOUR NAME: \n")
 
-    start = input(f"ARE YOU GAME, {name}? [y/n]\n")
 
-    
-    if(start == "n"):
+    try:
+        maxTime = int(input("SET MAXIMUM TIME PER ROUND (IN SECONDS): "))
+        roundsToAdvance = int(input("SET NUMBER OF CONSECUTIVE WINS REQUIRED TO ADVANCE LEVEL: "))
+    except ValueError:
+        print("INVALID INPUT — using defaults (20 seconds, 3 consecutive wins).")
+        maxTime = 20
+        roundsToAdvance = 3
+
+    start = input(f"ARE YOU GAME, {name}? [y/n]\n").lower()
+    if start != "y":
         print(f"BYE BYE {name}!")
-    elif(start != "y"):
-        print(f"CAN'T YOU READ, {name}? ENTER 'y' or 'n'.\n")
-    else:
-        while True:
+        return
 
-            if (count !=0):
-                a = input(f"ARE YOU STILL GAME, {name}? [y/n]\n")
-        
-            if (a == "y" or count == 0):
-                print(f"LEVEL {currentLevel}, ROUND {round}\n")
-                game(currentLevel)
-                if win == True:
-                    if currentLevel < 3 and round == 4: ####################################################### Anzahl der Runden auch über User-Eingabe, Schwierigkeitsgrad
-                        currentLevel += 1
-                        print(f"YOU ADVANCED TO LEVEL {currentLevel}!\n")
-                        round = 1
-                    elif currentLevel < 3 and round < 4:
-                        print("YOU WON THE ROUND. NOW, DON'T GET COCKY!\n")
-                        round += 1
-                    else:
-                        print("YOU COMPLETED THE GAME. NOW, GO BACK TO WORK!\n")
+    consecutiveWins = 0
+    roundCounter = 1
+
+    while True:
+        print(f"\nLEVEL {currentLevel}, ROUND {roundCounter}\n")
+        game(currentLevel)
+
+        if win:
+            consecutiveWins += 1
+            print(f"WIN STREAK: {consecutiveWins}/{roundsToAdvance} consecutive wins needed!\n")
+
+            if consecutiveWins >= roundsToAdvance:
+                if currentLevel < 3:
+                    currentLevel += 1
+                    consecutiveWins = 0
+                    print(f"YOU ADVANCED TO LEVEL {currentLevel}!\n")
                 else:
-                    print(f"THIS GAME MIGHT NOT BE TOO HARD FOR YOU. TRY AGAIN ON LEVEL {currentLevel}\n")
-                count += 1
-   
-            elif(a == "n"):
-                print(f"BYE BYE {name}!")
-                break
-            else:
-                print(f"CAN'T YOU READ, {name}? ENTER 'y' or 'n'.\n")
-                count += 1
+                    print("YOU COMPLETED ALL LEVELS! NOW GET BACK TO WORK!\n")
+                    break
+        else:
+            print("YOU LOST! WIN STREAK RESET TO 0.\n")
+            consecutiveWins = 0
 
-   
-        
+        again = input(f"ARE YOU STILL GAME, {name}? [y/n]\n").lower()
+        if again == "n":
+            print(f"BYE BYE {name}!")
+            break
+        elif again != "y":
+            print(f"CAN'T YOU READ, {name}? ENTER 'y' or 'n'.\n")
 
-# Starting the game
+        roundCounter += 1
+
+
+# Start the game
 play()
