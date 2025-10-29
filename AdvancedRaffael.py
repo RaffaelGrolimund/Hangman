@@ -127,13 +127,13 @@ def takeGuess():
         for i in range(len(word)):
             if word[i] == g:
                 progress[i] = g
-        print("LOOK AT THIS LUCKY GUESSER!\n")
+        
     elif g in word and g in progress:
         print("YOU ALREADY GUESSED THIS ONE. CHOOSE ANOTHER LETTER!\n")
     else:
         if g.upper() not in fail:
             fail.append(g.upper())
-        print("WRONG! ARE YOU EVEN TRYING?\n")
+       
 
 
 def setUp(level):
@@ -171,15 +171,27 @@ def play():
 
     print(logo)
     name = input("HELLO, YOU! ENTER YOUR NAME: \n")
+    t = 0
+    r = 0
 
+    while t == 0:
+        try:
+            maxTime = int(input("SET MAXIMUM TIME PER ROUND (IN SECONDS): "))
+            t = 1
+            
+        except ValueError:
+            print("TRY AGAIN")
 
-    try:
-        maxTime = int(input("SET MAXIMUM TIME PER ROUND (IN SECONDS): "))
-        roundsToAdvance = int(input("SET NUMBER OF CONSECUTIVE WINS REQUIRED TO ADVANCE LEVEL: "))
-    except ValueError:
-        print("INVALID INPUT — using defaults (20 seconds, 3 consecutive wins).")
-        maxTime = 20
-        roundsToAdvance = 3
+            
+    while r == 0:
+        try:
+            roundsToAdvance = int(input("SET NUMBER OF CONSECUTIVE WINS REQUIRED TO ADVANCE LEVEL: "))
+            r = 1
+        except ValueError:
+            print("TRY AGAIN")
+            
+            
+        
 
     start = input(f"ARE YOU GAME, {name}? [y/n]\n").lower()
     if start != "y":
